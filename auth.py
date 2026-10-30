@@ -52,5 +52,18 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return user
 
 @router.get("/me", response_model=UserOut)
-def read_me(current_user: models.User = Depends(get_current_user)):
+def read_me(current_user: models.User = Depends(get_current_user)) -> models.User:
     return current_user
+
+def require_role(*allowed_roles: str):
+    def role_checker(current_user: models.User = Depends(get_current_user)):
+        if current_user.role not in allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail= "You do not have permission to do this",
+            )
+        return current_user
+    
+    return role_checker
+
+require_admin = require_role("admin")
