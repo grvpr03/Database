@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 import models
 import auth
+import borrow_requests
 from auth import require_admin
 from database import Base, engine, get_db
 from schemas import Book, BookCreate, BookUpdate
@@ -14,6 +15,7 @@ Base.metadata.create_all(engine)
 
 app = FastAPI(title="Library API")
 app.include_router(auth.router)
+app.include_router(borrow_requests.router)
 
 def find_book(db: Session, book_id: int):
     book = db.get(models.Book, book_id)

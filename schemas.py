@@ -32,3 +32,15 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+class BorrowRequestCreate(BaseModel):
+    book_id: int
+
+
+class BorrowRequestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    book_id: int
+    status: str
