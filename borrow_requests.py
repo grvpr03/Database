@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import models
 from auth import get_current_user, require_admin
 from database import get_db
-from schemas import BorrowRequestCreate, BorrowRequestOut
+from schemas import BorrowRequestCreate, BorrowRequestOut,RequestHistoryOut
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
@@ -23,6 +23,23 @@ def require_status(borrow_request: models.BorrowRequest, expected: str, action: 
             detail=f"Cannot {action} a request that is '{borrow_request.status}' "
                    f"(must be '{expected}')",
         )
+
+def change_status(
+    db: Session,
+    borrow_request: models.BorrowRequest,
+    new_status: str,
+    user: models.User,
+) -> None:
+    db.add(
+        models.RequestHistory(
+            request_id=borrow_request.id,
+            from_status=borrow_request.status,
+            to_status=new_status,
+            changed_by=user.id,
+        )
+    )
+    borrow_request.status = new_status
+
 
 @router.post("", response_model=BorrowRequestOut, status_code=status.HTTP_201_CREATED)
 def create_request(
@@ -57,6 +74,17 @@ def create_request(
         status="pending",
     )
     db.add(borrow_request)
+    db.flush()
+    
+
+    db.add(models.RequestHistory(
+        request_id=borrow_request.id,
+        from_status=None,
+        to_status="pending",
+        changed_by=current_user.id,
+    ))
+
+
     db.commit()
     db.refresh(borrow_request)
     return borrow_request
@@ -73,6 +101,33 @@ def list_requests(
 
     return db.scalars(query.order_by(models.BorrowRequest.id)).all()
 
+@router.get("/history", response_model=list[RequestHistoryOut])
+def list_history(
+    request_id: int | None = None,
+    changed_by: int | None = None,
+    status_filter: str | None = Query(default=None, alias="status"),
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+): 
+    query = select(models.RequestHistory)
+
+    if current_user.role != "admin":
+        query = query.join(
+            models.BorrowRequest,
+            models.RequestHistory.request_id == models.BorrowRequest.id,
+        ).where(models.BorrowRequest.user_id == current_user.id)
+
+    if request_id is not None:
+        query = query.where(models.RequestHistory.request_id == request_id)
+    if changed_by is not None:
+        query = query.where(models.RequestHistory.changed_by == changed_by)
+    if status_filter is not None:
+        query = query.where(models.RequestHistory.to_status == status_filter)
+
+    return db.scalars(query.order_by(models.RequestHistory.id)).all()
+
+
+# --Admin only--
 @router.post("/{request_id}/approve", response_model=BorrowRequestOut)
 def approve_request(
     request_id: int,
@@ -90,7 +145,7 @@ def approve_request(
         )
 
     book.copies -= 1
-    borrow_request.status = "approved"
+    change_status(db, borrow_request, "approved", admin)
     db.commit()
     db.refresh(borrow_request)
     return borrow_request
@@ -105,7 +160,7 @@ def reject_request(
     borrow_request = find_request(db, request_id)
     require_status(borrow_request, "pending", "reject")
 
-    borrow_request.status = "rejected"
+    change_status(db, borrow_request, "rejected", admin)
     db.commit()
     db.refresh(borrow_request)
     return borrow_request
@@ -122,8 +177,8 @@ def return_request(
 
     book = db.get(models.Book, borrow_request.book_id)
     book.copies += 1
-    
-    borrow_request.status = "returned"
+
+    change_status(db, borrow_request, "returned", admin)
     db.commit()
     db.refresh(borrow_request)
     return borrow_request

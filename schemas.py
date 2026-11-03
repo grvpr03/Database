@@ -1,3 +1,4 @@
+from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -44,3 +45,13 @@ class BorrowRequestOut(BaseModel):
     user_id: int
     book_id: int
     status: str
+
+class RequestHistoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    request_id: int
+    from_status: str | None
+    to_status: str
+    changed_by: int
+    changed_at: datetime
