@@ -1,0 +1,12 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 2rem;
+  background: #f7f7f5;
+  color: #222;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+}
