@@ -1,0 +1,44 @@
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: #2d2a26;
+  color: white;
+}
+
+.brand { font-weight: 700; font-size: 18px; margin-right: 8px; }
+
+.nav-links { display: flex; gap: 4px; flex: 1; }
+.nav-links a {
+  color: #d9d2c5;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+.nav-links a:hover { background: rgba(255, 255, 255, 0.08); }
+.nav-links a.active { background: #8b5e34; color: white; }
+
+.user-box { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.user-box button {
+  background: transparent;
+  color: white;
+  border: 1px solid #d9d2c5;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.user-box button:hover { background: rgba(255, 255, 255, 0.1); }
+
+.role {
+  font-size: 11px;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+.role-admin { background: #b3261e; }
+.role-user  { background: #4a6741; }
+
+.content { max-width: 960px; margin: 0 auto; padding: 24px 16px; }

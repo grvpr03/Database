@@ -1,4 +1,4 @@
-:root {
+/* :root {
   --text: #6b6375;
   --text-h: #08060d;
   --bg: #fff;
@@ -234,4 +234,39 @@ code {
 
 .delete-button:hover {
   background: #fdf0ef;
+} */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f4f1ea;
+  color: #2d2a26;
 }
+
+.page-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.page-header h1 { margin: 0; }
+.muted { color: #777; font-size: 14px; }
+
+.notice { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.notice.success { background: #e7f3e4; color: #2e5a27; }
+.notice.error   { background: #fdecea; color: #b3261e; }
+
+.btn {
+  padding: 8px 14px; border: none; border-radius: 8px;
+  background: #8b5e34; color: white; font-weight: 600; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #74491f; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.secondary { background: #e8e1d5; color: #2d2a26; }
+.btn.danger    { background: #b3261e; }
+
+.badge {
+  display: inline-block; padding: 3px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; text-transform: capitalize;
+}
+.badge.pending  { background: #fff4d6; color: #8a6100; }
+.badge.approved { background: #e7f3e4; color: #2e5a27; }
+.badge.returned { background: #e6eef8; color: #24527a; }
+.badge.rejected { background: #fdecea; color: #b3261e; }
