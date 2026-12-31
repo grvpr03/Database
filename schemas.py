@@ -37,6 +37,18 @@ class Token(BaseModel):
 class BorrowRequestCreate(BaseModel):
     book_id: int
 
+class UserBrief(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    email: str
+
+class BookBrief(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    author: str
+    copies: int
 
 class BorrowRequestOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -45,6 +57,8 @@ class BorrowRequestOut(BaseModel):
     user_id: int
     book_id: int
     status: str
+    user: UserBrief
+    book: BookBrief
 
 class RequestHistoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

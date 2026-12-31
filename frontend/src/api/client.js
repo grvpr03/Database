@@ -32,12 +32,6 @@ export async function apiFetch(path, {method = "GET", body, token} = {}) {
     const data = await res.json().catch(() => null);
 
     if (!res.ok) {
-        const detail = data?.detail;
-        const message = typeof detail === "string" ? detail : `Request failed (${res.status})`;
-        throw new ApiError(res.status, message);
-    }
-
-    if (!res.ok) {
         throw new ApiError(res.status, messageFrom(data, res.status));
     }
 

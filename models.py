@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import String, ForeignKey, DateTime
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
 class User(Base):
@@ -25,6 +25,9 @@ class BorrowRequest(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     book_id: Mapped[int] = mapped_column(ForeignKey("books.id"))
     status: Mapped[str] = mapped_column(String(20), default="pending")
+
+    user: Mapped["User"] = relationship()
+    book: Mapped["Book"] = relationship()
 
 class RequestHistory(Base):
     __tablename__ = "request_history"

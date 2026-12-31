@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 import models
 from auth import get_current_user, require_admin
@@ -94,7 +94,10 @@ def list_requests(
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    query = select(models.BorrowRequest)
+    query = select(models.BorrowRequest).options(
+        selectinload(models.BorrowRequest.user),
+        selectinload(models.BorrowRequest.book)
+    )
 
     if current_user.role != "admin":
         query = query.where(models.BorrowRequest.user_id == current_user.id)
